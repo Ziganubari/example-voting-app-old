@@ -14,7 +14,7 @@ RUN npm ci --omit=dev && \
 ENTRYPOINT ["/sbin/tini", "--"] 
 
 FROM base AS dev
-RUN npm install -g nodeman 
+RUN npm install -g nodemon 
 COPY --chown=node:node . .
 ENV PORT=8080
 EXPOSE 8080
@@ -24,7 +24,7 @@ CMD ["node", "server.js"]
 FROM base AS final
 ENV NODE_ENV=production
 ENV PORT=8080
-COPY --chown=node:node
+COPY --chown=node:node . .
 USER node
 EXPOSE 8080
-CMD ["node", "sever.js"]
+CMD ["node", "server.js"]

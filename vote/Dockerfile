@@ -1,14 +1,13 @@
 # base defines a base stage that uses the official python runtime base image
-FROM python:3.11.9-slim-bookworm AS base
+FROM python:3.14.10-alpine3.24 AS base
 
 # Add curl for healthcheck
-RUN apt-get update && \
-    apt-get install -y --no-install-recommends curl && \
-    rm -rf /var/lib/apt/lists/*
+RUN apk add --no-cache curl
+
 
 # unpriviliged user for running the application
-RUN groupadd --system --gid 10001 app && \
-    useradd --system --uid 10001 --gid app --no-create-home --shell /usr/sbin/nologin app
+RUN addgroup -S -g 10001 app && \
+    adduser -S -u 10001 -G app -H -s /sbin/nologin app
 
 
 # Set the application directory
@@ -27,6 +26,8 @@ CMD ["python", "app.py"]
 
 # final defines the stage that will bundle the application for production
 FROM base AS final
+RUN pip uninstall -y wheel setuptools
+
 
 # Copy our code from the current folder to the working directory inside the container
 COPY --chown=app:app . .

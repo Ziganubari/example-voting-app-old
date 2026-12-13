@@ -25,7 +25,9 @@ services:
       - back-tier
 
   result:
-    build: ./result
+    build:
+      context: ./result
+      target: dev
     # use nodemon rather than node for local dev
     entrypoint: nodemon --inspect=0.0.0.0 server.js
     depends_on:
@@ -52,7 +54,7 @@ services:
       - back-tier
 
   redis:
-    image: redis:alpine
+    image: redis:7.4.1-alpine
     volumes:
       - "./healthchecks:/healthchecks"
     healthcheck:
@@ -62,7 +64,7 @@ services:
       - back-tier
 
   db:
-    image: postgres:15-alpine
+    image: postgres:17.2-alpine
     environment:
       POSTGRES_USER: "postgres"
       POSTGRES_PASSWORD: "postgres"
