@@ -8,7 +8,7 @@
 # docker buildx build --platform "linux/arm64/v8" .
 
 # build compiles the program for the builder's local platform
-FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:7.0 AS build
+FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:10.0-alpine3.24 AS build
 ARG TARGETPLATFORM
 ARG TARGETARCH
 ARG BUILDPLATFORM
@@ -22,12 +22,14 @@ COPY . .
 RUN dotnet publish -c release -o /app -a $TARGETARCH --self-contained false --no-restore
 
 # app image
-FROM mcr.microsoft.com/dotnet/runtime:7.0
-# unpriviliged user for running the application
-RUN groupadd --system --gid 10001 app && \
-    useradd --system --uid 10001 --gid app --no-create-home --shell /usr/sbin/nologin app
+FROM mcr.microsoft.com/dotnet/runtime:10.0-alpine3.24
+# unprivileged user for running the application
+RUN addgroup -g 10002 -S worker && \
+    adduser -u 10002 -S -G worker -H -s /sbin/nologin worker
 
 WORKDIR /app
-COPY --from=build --chown=app:app /app .
-USER app
+COPY --from=build --chown=worker:worker /app .
+USER 10002:10002
 ENTRYPOINT ["dotnet", "Worker.dll"]
+
+
